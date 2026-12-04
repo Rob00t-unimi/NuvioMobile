@@ -49,6 +49,8 @@ data class HomeCatalogSettingsUiState(
     val seriesHeroEnabled: Boolean = true,
     val moviesDisabledCatalogKeys: Set<String> = emptySet(),
     val seriesDisabledCatalogKeys: Set<String> = emptySet(),
+    val moviesTraktSectionKeys: Set<String> = emptySet(),
+    val seriesTraktSectionKeys: Set<String> = emptySet(),
     val followAddonsOrder: Boolean = false,
     val items: List<HomeCatalogSettingsItem> = emptyList(),
 ) {
@@ -112,6 +114,8 @@ private data class StoredHomeCatalogSettingsPayload(
     val seriesHeroEnabled: Boolean = true,
     val moviesDisabledCatalogKeys: Set<String> = emptySet(),
     val seriesDisabledCatalogKeys: Set<String> = emptySet(),
+    val moviesTraktSectionKeys: Set<String> = emptySet(),
+    val seriesTraktSectionKeys: Set<String> = emptySet(),
     val followAddonsOrder: Boolean = false,
     val items: List<StoredHomeCatalogPreference> = emptyList(),
 )
@@ -149,6 +153,8 @@ object HomeCatalogSettingsRepository {
     private var seriesHeroEnabled = true
     private var moviesDisabledCatalogKeys: Set<String> = emptySet()
     private var seriesDisabledCatalogKeys: Set<String> = emptySet()
+    private var moviesTraktSectionKeys: Set<String> = emptySet()
+    private var seriesTraktSectionKeys: Set<String> = emptySet()
     private var followAddonsOrder = false
 
     fun onProfileChanged() {
@@ -165,6 +171,8 @@ object HomeCatalogSettingsRepository {
         seriesHeroEnabled = true
         moviesDisabledCatalogKeys = emptySet()
         seriesDisabledCatalogKeys = emptySet()
+        moviesTraktSectionKeys = emptySet()
+        seriesTraktSectionKeys = emptySet()
         followAddonsOrder = false
         definitions = emptyList()
         collectionDefinitions = emptyList()
@@ -318,6 +326,31 @@ object HomeCatalogSettingsRepository {
         seriesTabEnabled = enabled
         publish()
         persist()
+    }
+
+    fun toggleScopedTraktSectionKey(scope: HomeTabScope, key: String) {
+        ensureLoaded()
+        when (scope) {
+            HomeTabScope.HOME -> Unit
+            HomeTabScope.MOVIES -> {
+                moviesTraktSectionKeys = if (key in moviesTraktSectionKeys) {
+                    moviesTraktSectionKeys - key
+                } else {
+                    moviesTraktSectionKeys + key
+                }
+                publish()
+                persist()
+            }
+            HomeTabScope.SERIES -> {
+                seriesTraktSectionKeys = if (key in seriesTraktSectionKeys) {
+                    seriesTraktSectionKeys - key
+                } else {
+                    seriesTraktSectionKeys + key
+                }
+                publish()
+                persist()
+            }
+        }
     }
 
     fun setScopedHeroEnabled(scope: HomeTabScope, enabled: Boolean) {
@@ -486,6 +519,8 @@ object HomeCatalogSettingsRepository {
             seriesHeroEnabled = parsedPayload.seriesHeroEnabled
             moviesDisabledCatalogKeys = parsedPayload.moviesDisabledCatalogKeys
             seriesDisabledCatalogKeys = parsedPayload.seriesDisabledCatalogKeys
+            moviesTraktSectionKeys = parsedPayload.moviesTraktSectionKeys
+            seriesTraktSectionKeys = parsedPayload.seriesTraktSectionKeys
             followAddonsOrder = parsedPayload.followAddonsOrder
             preferences = parsedPayload.items.associateBy { it.key }
             publish()
@@ -598,6 +633,8 @@ object HomeCatalogSettingsRepository {
             seriesHeroEnabled = seriesHeroEnabled,
             moviesDisabledCatalogKeys = moviesDisabledCatalogKeys,
             seriesDisabledCatalogKeys = seriesDisabledCatalogKeys,
+            moviesTraktSectionKeys = moviesTraktSectionKeys,
+            seriesTraktSectionKeys = seriesTraktSectionKeys,
             followAddonsOrder = followAddonsOrder,
             items = items,
         )
@@ -618,6 +655,8 @@ object HomeCatalogSettingsRepository {
                     seriesHeroEnabled = seriesHeroEnabled,
                     moviesDisabledCatalogKeys = moviesDisabledCatalogKeys,
                     seriesDisabledCatalogKeys = seriesDisabledCatalogKeys,
+                    moviesTraktSectionKeys = moviesTraktSectionKeys,
+                    seriesTraktSectionKeys = seriesTraktSectionKeys,
                     followAddonsOrder = followAddonsOrder,
                     items = preferences.values.sortedBy { it.order },
                 ),

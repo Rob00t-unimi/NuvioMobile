@@ -44,6 +44,7 @@ enum class TraktBrandAsset {
 enum class TraktListType {
     WATCHLIST,
     PERSONAL,
+    EXTERNAL,
 }
 
 @Serializable
@@ -70,6 +71,7 @@ data class TraktListTab(
     val privacy: TraktListPrivacy? = null,
     val sortBy: String? = null,
     val sortHow: String? = null,
+    val isMembershipDestination: Boolean = true,
 )
 
 data class TraktMembershipSnapshot(
