@@ -15,6 +15,7 @@ import com.nuvio.app.features.cloud.CloudLibraryFile
 import com.nuvio.app.features.cloud.CloudLibraryItem
 import com.nuvio.app.features.home.HomeCatalogSection
 import com.nuvio.app.features.home.HomeScreen
+import com.nuvio.app.features.home.HomeTabScope
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.library.LibraryItem
 import com.nuvio.app.features.library.LibraryScreen
@@ -111,10 +112,18 @@ internal fun AppTabHost(
         profileId = state.profileId,
     ) { tab ->
         when (tab) {
-            AppScreenTab.Home -> {
-                key(state.homeContentGeneration) {
+            AppScreenTab.Home,
+            AppScreenTab.Movies,
+            AppScreenTab.Series -> {
+                val scope = when (tab) {
+                    AppScreenTab.Movies -> HomeTabScope.MOVIES
+                    AppScreenTab.Series -> HomeTabScope.SERIES
+                    else -> HomeTabScope.HOME
+                }
+                key(state.homeContentGeneration, scope) {
                     HomeScreen(
                         modifier = Modifier.fillMaxSize(),
+                        tabScope = scope,
                         animateCollectionGifs = state.animateHomeCollectionGifs,
                         scrollToTopRequests = requests.homeScrollToTopRequests,
                         onCatalogClick = actions.onCatalogClick,

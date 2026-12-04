@@ -417,8 +417,10 @@
     <string name="compose_catalog_subtitle_simkl_library">Simkl Watchlist</string>
     <string name="compose_nav_home">Home</string>
     <string name="compose_nav_library">Library</string>
+    <string name="compose_nav_movies">Movies</string>
     <string name="compose_nav_profile">Profile</string>
     <string name="compose_nav_search">Search</string>
+    <string name="compose_nav_series">Series</string>
     <string name="compose_player_audio_tracks">Audio Tracks</string>
     <string name="compose_player_audio_delay">Audio Delay</string>
     <string name="compose_player_audio_amplification">Amplification</string>
@@ -762,6 +764,11 @@
     <string name="layout_hide_unreleased_release_type_digital">Digital / Streaming / Physical only</string>
     <string name="layout_catalog_type">Show Catalog Type</string>
     <string name="layout_catalog_type_sub">Show type suffix next to catalog name (Movie/Series).</string>
+    <string name="layout_show_movies_tab">Enable Movies Tab</string>
+    <string name="layout_show_movies_tab_sub">Show a dedicated Home-style tab for Movies.</string>
+    <string name="layout_show_series_tab">Enable Series Tab</string>
+    <string name="layout_show_series_tab_sub">Show a dedicated Home-style tab for TV Series.</string>
+    <string name="layout_section_scope">Visible Catalogs</string>
     <string name="settings_homescreen_summary">%1$d of %2$d catalogs visible • %3$d hero sources selected</string>
     <string name="settings_homescreen_summary_hint">Open a catalog only when you need to rename or reorder it.</string>
     <string name="settings_homescreen_visible">Visible</string>

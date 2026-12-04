@@ -423,7 +423,9 @@ internal fun MainAppContent(
         }
 
         when (tab) {
-            AppScreenTab.Home -> homeScrollToTopRequests.tryEmit(Unit)
+            AppScreenTab.Home,
+            AppScreenTab.Movies,
+            AppScreenTab.Series -> homeScrollToTopRequests.tryEmit(Unit)
             AppScreenTab.Search -> {
                 searchFocusRequestCount++
                 searchScrollToTopRequests.tryEmit(Unit)
@@ -2145,6 +2147,9 @@ internal fun MainAppContent(
 private fun AppRoute?.drawsUnderVerticalBar(selectedTab: AppScreenTab): Boolean =
     when (this) {
         is DetailRoute, is StreamRoute, is PlayerRoute -> true
-        is TabsRoute -> selectedTab == AppScreenTab.Home || selectedTab == AppScreenTab.Library
+        is TabsRoute -> selectedTab == AppScreenTab.Home ||
+            selectedTab == AppScreenTab.Movies ||
+            selectedTab == AppScreenTab.Series ||
+            selectedTab == AppScreenTab.Library
         else -> false
     }

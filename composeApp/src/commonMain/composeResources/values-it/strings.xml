@@ -348,6 +348,13 @@
   <string name="settings_homescreen_summary">%1$d su %2$d cataloghi visibili • %3$d sorgenti hero selezionate</string>
   <string name="settings_homescreen_summary_hint">Apri un catalogo solo quando hai bisogno di rinominarlo o riordinarlo.</string>
   <string name="settings_homescreen_visible">Visibile</string>
+  <string name="compose_nav_movies">Film</string>
+  <string name="compose_nav_series">Serie TV</string>
+  <string name="layout_show_movies_tab">Abilita scheda Film</string>
+  <string name="layout_show_movies_tab_sub">Mostra una scheda dedicata stile Home solo per i Film.</string>
+  <string name="layout_show_series_tab">Abilita scheda Serie TV</string>
+  <string name="layout_show_series_tab_sub">Mostra una scheda dedicata stile Home solo per le Serie TV.</string>
+  <string name="layout_section_scope">Cataloghi visibili</string>
   <string name="settings_playback_subtitle">Player, sottotitoli e riproduzione automatica</string>
   <string name="settings_poster_card_radius">Raggio angoli</string>
   <string name="settings_poster_card_style">STILE LOCANDINA</string>
