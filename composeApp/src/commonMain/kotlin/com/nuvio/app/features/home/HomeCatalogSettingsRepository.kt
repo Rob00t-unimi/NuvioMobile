@@ -6,6 +6,7 @@ import com.nuvio.app.features.collection.Collection
 import com.nuvio.app.features.collection.CollectionRepository
 import com.nuvio.app.features.servers.ServerCatalog
 import com.nuvio.app.features.servers.ServerRepository
+import com.nuvio.app.features.tmdb.TmdbRegionalReleaseChecker
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +41,8 @@ data class HomeCatalogSettingsUiState(
     val heroEnabled: Boolean = true,
     val showCatalogType: Boolean = true,
     val hideUnreleasedContent: Boolean = false,
+    val hideUnreleasedCountry: String = "",
+    val hideUnreleasedReleaseType: RegionalReleaseType = RegionalReleaseType.ALL,
     val followAddonsOrder: Boolean = false,
     val items: List<HomeCatalogSettingsItem> = emptyList(),
 ) {
@@ -50,6 +53,10 @@ data class HomeCatalogSettingsUiState(
             append(showCatalogType)
             append('|')
             append(hideUnreleasedContent)
+            append('|')
+            append(hideUnreleasedCountry)
+            append('|')
+            append(hideUnreleasedReleaseType.name)
             append('|')
             append(followAddonsOrder)
             append('|')
@@ -72,6 +79,8 @@ internal data class HomeCatalogSettingsSnapshot(
     val heroEnabled: Boolean,
     val showCatalogType: Boolean,
     val hideUnreleasedContent: Boolean,
+    val hideUnreleasedCountry: String = "",
+    val hideUnreleasedReleaseType: RegionalReleaseType = RegionalReleaseType.ALL,
     val preferences: Map<String, HomeCatalogPreference>,
 )
 
@@ -89,6 +98,8 @@ private data class StoredHomeCatalogSettingsPayload(
     val heroEnabled: Boolean = true,
     val showCatalogType: Boolean = true,
     val hideUnreleasedContent: Boolean = false,
+    val hideUnreleasedCountry: String = "",
+    val hideUnreleasedReleaseType: String = RegionalReleaseType.ALL.name,
     val followAddonsOrder: Boolean = false,
     val items: List<StoredHomeCatalogPreference> = emptyList(),
 )
@@ -118,6 +129,8 @@ object HomeCatalogSettingsRepository {
     private var heroEnabled = true
     private var showCatalogType = true
     private var hideUnreleasedContent = false
+    private var hideUnreleasedCountry = ""
+    private var hideUnreleasedReleaseType = RegionalReleaseType.ALL
     private var followAddonsOrder = false
 
     fun onProfileChanged() {
@@ -126,6 +139,8 @@ object HomeCatalogSettingsRepository {
         heroEnabled = true
         showCatalogType = true
         hideUnreleasedContent = false
+        hideUnreleasedCountry = ""
+        hideUnreleasedReleaseType = RegionalReleaseType.ALL
         followAddonsOrder = false
         definitions = emptyList()
         collectionDefinitions = emptyList()
@@ -144,6 +159,8 @@ object HomeCatalogSettingsRepository {
         heroEnabled = true
         showCatalogType = true
         hideUnreleasedContent = false
+        hideUnreleasedCountry = ""
+        hideUnreleasedReleaseType = RegionalReleaseType.ALL
         followAddonsOrder = false
         _uiState.value = HomeCatalogSettingsUiState()
     }
@@ -195,6 +212,8 @@ object HomeCatalogSettingsRepository {
             heroEnabled = heroEnabled,
             showCatalogType = showCatalogType,
             hideUnreleasedContent = hideUnreleasedContent,
+            hideUnreleasedCountry = hideUnreleasedCountry,
+            hideUnreleasedReleaseType = hideUnreleasedReleaseType,
             preferences = preferences.mapValues { (key, value) ->
                 HomeCatalogPreference(
                     customTitle = value.customTitle,
@@ -228,6 +247,27 @@ object HomeCatalogSettingsRepository {
         ensureLoaded()
         if (hideUnreleasedContent == enabled) return
         hideUnreleasedContent = enabled
+        publish()
+        persist()
+        HomeRepository.applyCurrentSettings()
+        HomeCatalogSettingsSyncService.triggerPush()
+    }
+
+    fun setHideUnreleasedCountry(countryCode: String) {
+        ensureLoaded()
+        val normalized = TmdbRegionalReleaseChecker.normalizeCountryCode(countryCode)
+        if (hideUnreleasedCountry == normalized) return
+        hideUnreleasedCountry = normalized
+        publish()
+        persist()
+        HomeRepository.applyCurrentSettings()
+        HomeCatalogSettingsSyncService.triggerPush()
+    }
+
+    fun setHideUnreleasedReleaseType(releaseType: RegionalReleaseType) {
+        ensureLoaded()
+        if (hideUnreleasedReleaseType == releaseType) return
+        hideUnreleasedReleaseType = releaseType
         publish()
         persist()
         HomeRepository.applyCurrentSettings()
@@ -272,6 +312,8 @@ object HomeCatalogSettingsRepository {
         heroEnabled = true
         showCatalogType = true
         hideUnreleasedContent = false
+        hideUnreleasedCountry = ""
+        hideUnreleasedReleaseType = RegionalReleaseType.ALL
         followAddonsOrder = false
         preferences = emptyMap()
         normalizePreferences()
@@ -346,6 +388,8 @@ object HomeCatalogSettingsRepository {
             heroEnabled = parsedPayload.heroEnabled
             showCatalogType = parsedPayload.showCatalogType
             hideUnreleasedContent = parsedPayload.hideUnreleasedContent
+            hideUnreleasedCountry = TmdbRegionalReleaseChecker.normalizeCountryCode(parsedPayload.hideUnreleasedCountry)
+            hideUnreleasedReleaseType = RegionalReleaseType.fromKey(parsedPayload.hideUnreleasedReleaseType)
             followAddonsOrder = parsedPayload.followAddonsOrder
             preferences = parsedPayload.items.associateBy { it.key }
             publish()
@@ -450,6 +494,8 @@ object HomeCatalogSettingsRepository {
             heroEnabled = heroEnabled,
             showCatalogType = showCatalogType,
             hideUnreleasedContent = hideUnreleasedContent,
+            hideUnreleasedCountry = hideUnreleasedCountry,
+            hideUnreleasedReleaseType = hideUnreleasedReleaseType,
             followAddonsOrder = followAddonsOrder,
             items = items,
         )
@@ -462,6 +508,8 @@ object HomeCatalogSettingsRepository {
                     heroEnabled = heroEnabled,
                     showCatalogType = showCatalogType,
                     hideUnreleasedContent = hideUnreleasedContent,
+                    hideUnreleasedCountry = hideUnreleasedCountry,
+                    hideUnreleasedReleaseType = hideUnreleasedReleaseType.name,
                     followAddonsOrder = followAddonsOrder,
                     items = preferences.values.sortedBy { it.order },
                 ),
@@ -564,6 +612,8 @@ object HomeCatalogSettingsRepository {
         return SyncHomeCatalogPayload(
             showCatalogType = showCatalogType,
             hideUnreleasedContent = hideUnreleasedContent,
+            hideUnreleasedCountry = hideUnreleasedCountry,
+            hideUnreleasedReleaseType = hideUnreleasedReleaseType.name,
             items = items,
         )
     }
@@ -572,6 +622,8 @@ object HomeCatalogSettingsRepository {
         ensureLoaded()
         showCatalogType = payload.showCatalogType
         hideUnreleasedContent = payload.hideUnreleasedContent
+        hideUnreleasedCountry = TmdbRegionalReleaseChecker.normalizeCountryCode(payload.hideUnreleasedCountry)
+        hideUnreleasedReleaseType = RegionalReleaseType.fromKey(payload.hideUnreleasedReleaseType)
         if (payload.items.isNotEmpty()) {
             val existingHeroState = preferences.mapValues { it.value.heroSourceEnabled }
             val remotePreferences = payload.items.associate { item ->
